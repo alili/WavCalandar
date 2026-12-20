@@ -1,0 +1,270 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  passwordHash String
+  displayName  String
+  role         String   @default("ADMIN")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model User {
+  id        String   @id @default(cuid())
+  openId    String   @unique
+  nickname  String
+  avatarUrl String   @default("")
+  phone     String   @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  programs Program[]
+  hosts    Host[]
+  bookings Booking[]
+}
+
+model Program {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String
+  description String   @default("")
+  platformUrl String   @default("")
+  coverUrl    String   @default("")
+  isArchived  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bookings Booking[]
+
+  @@index([userId, isArchived])
+}
+
+model Host {
+  id         String   @id @default(cuid())
+  userId     String
+  name       String
+  contact    String   @default("")
+  bio        String   @default("")
+  isArchived Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bookingHosts BookingHost[]
+
+  @@index([userId, isArchived])
+}
+
+model RefundPolicy {
+  id                       String   @id @default(cuid())
+  name                     String
+  description              String   @default("")
+  fullRefundBeforeApproval Boolean  @default(true)
+  refundDepositOnCancel    Boolean  @default(true)
+  tiersJson                String   @default("[]")
+  isDefault                Boolean  @default(false)
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+
+  studios Studio[]
+}
+
+model Studio {
+  id                     String   @id @default(cuid())
+  name                   String
+  slug                   String   @unique
+  description            String   @default("")
+  address                String   @default("")
+  coverUrl               String   @default("")
+  galleryJson            String   @default("[]")
+  maxCapacity            Int      @default(4)
+  equipmentTagsJson      String   @default("[]")
+  status                 String   @default("DRAFT")
+  slotGranularityMinutes Int      @default(30)
+  minDurationMinutes     Int      @default(60)
+  maxDurationMinutes     Int      @default(360)
+  minAdvanceHours        Int      @default(1)
+  maxAdvanceDays         Int      @default(30)
+  bufferMinutes          Int      @default(0)
+  pricingMode            String   @default("PAID")
+  depositMode            String   @default("FIXED")
+  depositAmountCents     Int      @default(0)
+  depositPercent         Int      @default(0)
+  paymentTimeoutMinutes  Int      @default(15)
+  refundPolicyId         String?
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  refundPolicy RefundPolicy?     @relation(fields: [refundPolicyId], references: [id], onDelete: SetNull)
+  timeRules    StudioTimeRule[]
+  blackouts    StudioBlackout[]
+  bookings     Booking[]
+  slotLocks    BookingSlotLock[]
+
+  @@index([status])
+}
+
+model StudioTimeRule {
+  id               String   @id @default(cuid())
+  studioId         String
+  dayType          String
+  startMinute      Int
+  endMinute        Int
+  hourlyPriceCents Int      @default(0)
+  isEnabled        Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  studio Studio @relation(fields: [studioId], references: [id], onDelete: Cascade)
+
+  @@index([studioId, dayType])
+}
+
+model StudioBlackout {
+  id          String   @id @default(cuid())
+  studioId    String
+  date        String
+  startMinute Int
+  endMinute   Int
+  reason      String   @default("")
+  createdAt   DateTime @default(now())
+
+  studio Studio @relation(fields: [studioId], references: [id], onDelete: Cascade)
+
+  @@index([studioId, date])
+}
+
+model CalendarDayOverride {
+  id        String   @id @default(cuid())
+  date      String   @unique
+  dayType   String
+  label     String   @default("")
+  source    String   @default("MANUAL")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Booking {
+  id                   String    @id @default(cuid())
+  bookingNo            String    @unique
+  studioId             String
+  userId               String
+  programId            String
+  programNameSnapshot  String
+  participantCount     Int
+  bookingDate          String
+  startMinute          Int
+  endMinute            Int
+  durationMinutes      Int
+  dayTypeSnapshot      String
+  rentalFeeCents       Int
+  depositFeeCents      Int
+  totalFeeCents        Int
+  priceBreakdownJson   String
+  policySnapshotJson   String
+  status               String
+  depositStatus        String
+  depositRefundedCents Int       @default(0)
+  depositDeductedCents Int       @default(0)
+  depositSettleReason  String    @default("")
+  depositSettledAt     DateTime?
+  depositSettledBy     String    @default("")
+  reviewNote           String    @default("")
+  reviewedAt           DateTime?
+  reviewedBy           String    @default("")
+  cancelReason         String    @default("")
+  cancelledAt          DateTime?
+  paymentExpiresAt     DateTime?
+  userNote             String    @default("")
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  studio    Studio            @relation(fields: [studioId], references: [id])
+  user      User              @relation(fields: [userId], references: [id])
+  program   Program           @relation(fields: [programId], references: [id])
+  hosts     BookingHost[]
+  slotLocks BookingSlotLock[]
+  payments  Payment[]
+  refunds   Refund[]
+
+  @@index([studioId, bookingDate])
+  @@index([userId, status])
+  @@index([status, depositStatus])
+}
+
+model BookingHost {
+  id               String @id @default(cuid())
+  bookingId        String
+  hostId           String
+  hostNameSnapshot String
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  host    Host    @relation(fields: [hostId], references: [id])
+
+  @@index([bookingId])
+}
+
+model BookingSlotLock {
+  id          String   @id @default(cuid())
+  studioId    String
+  bookingDate String
+  slotMinute  Int
+  bookingId   String
+  createdAt   DateTime @default(now())
+
+  studio  Studio  @relation(fields: [studioId], references: [id], onDelete: Cascade)
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@unique([studioId, bookingDate, slotMinute])
+  @@index([bookingId])
+}
+
+model Payment {
+  id                String    @id @default(cuid())
+  paymentNo         String    @unique
+  bookingId         String
+  provider          String
+  amountCents       Int
+  status            String
+  prepayPayloadJson String    @default("{}")
+  providerTxId      String    @default("")
+  paidAt            DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  booking Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  refunds Refund[]
+
+  @@index([bookingId])
+}
+
+model Refund {
+  id                String    @id @default(cuid())
+  refundNo          String    @unique
+  bookingId         String
+  paymentId         String?
+  type              String
+  rentalRefundCents Int       @default(0)
+  depositRefundCents Int      @default(0)
+  totalRefundCents  Int
+  status            String
+  reason            String    @default("")
+  providerRefundId  String    @default("")
+  processedAt       DateTime?
+  operatorAdminId   String    @default("")
+  createdAt         DateTime  @default(now())
+
+  booking Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  payment Payment? @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+
+  @@index([bookingId])
+}
