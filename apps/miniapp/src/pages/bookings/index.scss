@@ -1,0 +1,23 @@
+.tab-row {
+  display: flex;
+  gap: 12px;
+  padding: 20px 24px 8px;
+  overflow-x: auto;
+}
+
+.tab-item {
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #475569;
+  font-size: 24px;
+  white-space: nowrap;
+  border: 2px solid #e2e8f0;
+}
+
+.tab-item-active {
+  background: #4f46e5;
+  color: #ffffff;
+  border-color: #4f46e5;
+  font-weight: 600;
+}

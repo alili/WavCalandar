@@ -1,0 +1,64 @@
+.date-scroll {
+  white-space: nowrap;
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.date-chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 132px;
+  padding: 14px 8px;
+  margin-right: 14px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 2px solid #e2e8f0;
+  vertical-align: top;
+}
+
+.date-chip-active {
+  background: #eef2ff;
+  border-color: #4f46e5;
+}
+
+.slot-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.slot-cell {
+  padding: 16px 8px;
+  border-radius: 14px;
+  text-align: center;
+  border: 2px solid #e2e8f0;
+  background: #ffffff;
+}
+
+.slot-cell-selected {
+  background: #4f46e5;
+  border-color: #4f46e5;
+  color: #ffffff;
+}
+
+.slot-cell-disabled {
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+  color: #94a3b8;
+}
+
+.bottom-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #ffffff;
+  padding: 20px 28px;
+  border-top: 2px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 50;
+}

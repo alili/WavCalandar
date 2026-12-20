@@ -15,6 +15,9 @@
     "build": "pnpm --filter @wavcalandar/shared build && pnpm --filter @wavcalandar/api build && pnpm --filter @wavcalandar/admin build && pnpm --filter @wavcalandar/miniapp build:weapp && pnpm --filter @wavcalandar/miniapp build:h5"
   },
   "pnpm": {
+    "overrides": {
+      "solid-js": "^1.9.4"
+    },
     "onlyBuiltDependencies": [
       "prisma",
       "@prisma/client",
