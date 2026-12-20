@@ -1,0 +1,30 @@
+{
+  "name": "wavcalandar",
+  "private": true,
+  "version": "1.0.0",
+  "description": "WavCalandar 录音间预约系统 Monorepo",
+  "scripts": {
+    "dev:api": "pnpm --filter @wavcalandar/api dev",
+    "dev:admin": "pnpm --filter @wavcalandar/admin dev",
+    "dev:miniapp:h5": "pnpm --filter @wavcalandar/miniapp dev:h5",
+    "dev:miniapp:weapp": "pnpm --filter @wavcalandar/miniapp dev:weapp",
+    "db:migrate": "pnpm --filter @wavcalandar/api db:push",
+    "db:seed": "pnpm --filter @wavcalandar/api db:seed",
+    "test": "pnpm --filter @wavcalandar/shared test && pnpm --filter @wavcalandar/api test",
+    "typecheck": "pnpm -r typecheck",
+    "build": "pnpm --filter @wavcalandar/shared build && pnpm --filter @wavcalandar/api build && pnpm --filter @wavcalandar/admin build && pnpm --filter @wavcalandar/miniapp build:weapp && pnpm --filter @wavcalandar/miniapp build:h5"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "prisma",
+      "@prisma/client",
+      "@prisma/engines",
+      "esbuild",
+      "@swc/core"
+    ]
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5"
+  }
+}
