@@ -10,6 +10,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { Button, Layout, Menu, Space, Typography } from 'antd';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
 import { apiRequest, clearAdminToken } from '../api/client';
 
 const { Header, Sider, Content } = Layout;
@@ -17,6 +18,7 @@ const { Header, Sider, Content } = Layout;
 export default function AdminLayout() {
   const navigate = useNavigate();
   const location = useLocation();
+  const [collapsed, setCollapsed] = useState(false);
 
   const { data: meData } = useQuery({
     queryKey: ['admin-me'],
@@ -55,13 +57,14 @@ export default function AdminLayout() {
         style={{ background: '#0f172a' }}
         breakpoint="lg"
         collapsedWidth={64}
+        onCollapse={(val) => setCollapsed(val)}
       >
-        <div className="h-16 flex items-center px-5 border-b border-slate-800">
-          <div className="flex items-center gap-2.5 text-white font-semibold text-base tracking-tight">
-            <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-600 text-white">
+        <div className="h-16 flex items-center justify-center px-3 border-b border-slate-800 overflow-hidden">
+          <div className="flex items-center gap-2.5 text-white font-semibold text-base tracking-tight whitespace-nowrap">
+            <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-600 text-white shrink-0">
               <AudioOutlined />
             </span>
-            <span>WavCalandar</span>
+            {!collapsed && <span>WavCalandar</span>}
           </div>
         </div>
         <Menu

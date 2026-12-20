@@ -68,6 +68,17 @@ export default function StudioDetailPage() {
       setQuoteErr('');
       return;
     }
+    const duration = rangeEnd - rangeStart;
+    if (studio && duration < studio.minDurationMinutes) {
+      setQuote(null);
+      setQuoteErr(`单次预约最短需 ${studio.minDurationMinutes / 60} 小时，请继续选择结束时间`);
+      return;
+    }
+    if (studio && duration > studio.maxDurationMinutes) {
+      setQuote(null);
+      setQuoteErr(`单次预约最长不超过 ${studio.maxDurationMinutes / 60} 小时`);
+      return;
+    }
     request<{ quote: any }>(`/api/miniapp/studios/${studioId}/quote`, {
       method: 'POST',
       data: {
